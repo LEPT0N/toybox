@@ -27,7 +27,7 @@ namespace advent_of_code_2026
 
             pretty = options.Contains("pretty");
 
-            string class_name = $"advent_of_code_2025.days.day_{day:00}";
+            string class_name = $"advent_of_code_2026.days.day_{day:00}";
             Type class_type = Type.GetType(class_name);
 
             string method_name = $"part_{part}";
