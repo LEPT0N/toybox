@@ -217,6 +217,26 @@ namespace advent_of_code_common.int_math
 
             return directions.ToArray();
         }
+
+        public c_vector rotate(e_axis axis, e_angle angle)
+        {
+            switch (axis, angle)
+            {
+                case (e_axis.z, e_angle.angle_0):
+                    return new c_vector(x, y, z);
+
+                case (e_axis.z, e_angle.angle_90):
+                    return new c_vector(-y, x, z);
+
+                case (e_axis.z, e_angle.angle_180):
+                    return new c_vector(-x, -y, z);
+
+                case (e_axis.z, e_angle.angle_270):
+                    return new c_vector(y, -x, z);
+            }
+
+            throw new Exception("not implemented (yet!)");
+        }
     }
 
     public class c_vector_comparer : IEqualityComparer<c_vector>
