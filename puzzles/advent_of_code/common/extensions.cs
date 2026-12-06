@@ -485,5 +485,20 @@ namespace advent_of_code_common.extensions
 
             return digits;
         }
+
+        // Get a value from a dictionary. If it doesn't exist, create it instead.
+        public static V get_or_create<K, V>(
+            this Dictionary<K, V> d,
+            K key,
+            Func<K, V> creation_function)
+        {
+            if (!d.TryGetValue(key, out V value))
+            {
+                value = creation_function(key);
+                d.Add(key, value);
+            }
+
+            return value;
+        }
     }
 }

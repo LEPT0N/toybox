@@ -68,9 +68,12 @@ namespace advent_of_code_common.display_helpers
 
     public static class extensions
     {
-        public static void display<T>(this T[,] grid, Action<T> value_display_function = null)
+        public static void display<T>(
+            this T[,] grid,
+            Action<T> value_display_function = null,
+            int cell_width = 1)
         {
-            display_utilities.display_grid_top(grid.GetLength(1));
+            display_utilities.display_grid_top(grid.GetLength(1) * cell_width);
 
             for (int row = 0; row < grid.GetLength(0); row++)
             {
@@ -92,12 +95,15 @@ namespace advent_of_code_common.display_helpers
                 Console.WriteLine();
             }
 
-            display_utilities.display_grid_bottom(grid.GetLength(1));
+            display_utilities.display_grid_bottom(grid.GetLength(1) * cell_width);
         }
 
-        public static void display<T>(this T[][] grid, Action<T> value_display_function = null)
+        public static void display<T>(
+            this T[][] grid,
+            Action<T> value_display_function = null,
+            int cell_width = 1)
         {
-            display_utilities.display_grid_top(grid[0].Length);
+            display_utilities.display_grid_top(grid[0].Length * cell_width);
 
             for (int row = 0; row < grid.Length; row++)
             {
@@ -119,7 +125,7 @@ namespace advent_of_code_common.display_helpers
                 Console.WriteLine();
             }
 
-            display_utilities.display_grid_bottom(grid[0].Length);
+            display_utilities.display_grid_bottom(grid[0].Length * cell_width);
         }
 
         public static Bitmap create_bitmap<T>(
