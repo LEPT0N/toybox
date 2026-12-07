@@ -111,6 +111,14 @@ namespace advent_of_code_common.int_math
                 z * value);
         }
 
+        public c_vector divide(int value)
+        {
+            return new c_vector(
+                x / value,
+                y / value,
+                z / value);
+        }
+
         public c_vector mod(c_vector other)
         {
             return new c_vector(
