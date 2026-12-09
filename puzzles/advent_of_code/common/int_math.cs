@@ -477,6 +477,13 @@ namespace advent_of_code_common.int_math
         count,
     }
 
+    public enum e_tribool
+    {
+        unknown,
+        no,
+        yes,
+    }
+
     public class c_matrix
     {
         public readonly int[,] values = new int[4, 4];

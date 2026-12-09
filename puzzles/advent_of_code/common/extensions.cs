@@ -426,6 +426,16 @@ namespace advent_of_code_common.extensions
             return destination;
         }
 
+        public static T get_index<T>(this T[][] data, c_vector index)
+        {
+            return data[index.row][index.col];
+        }
+
+        public static T get_index<T>(this T[,] data, c_vector index)
+        {
+            return data[index.row, index.col];
+        }
+
         public static bool is_valid_index<T>(this T[][] data, c_vector index)
         {
             return index.row >= 0 && index.row < data.Length
@@ -458,6 +468,41 @@ namespace advent_of_code_common.extensions
             return null;
         }
 
+        public static bool try_get_index<T>(this T[][] data, c_vector index, out T result) where T : class
+        {
+            if (data.is_valid_index(index))
+            {
+                result = data[index.row][index.col];
+                return true;
+            }
+
+            result = null;
+            return false;
+        }
+
+        public static bool try_get_index<T>(this T[,] data, c_vector index, out T result) where T : class
+        {
+            if (data.is_valid_index(index))
+            {
+                result = data[index.row, index.col];
+                return true;
+            }
+
+            result = null;
+            return false;
+        }
+
+        public static void swap_rows<T>(this T[,] data, int row_1, int row_2)
+        {
+            for (int col = 0; col < data.GetLength(1); col++)
+            {
+                T temp = data[row_1, col];
+                data[row_1, col] = data[row_2, col];
+                data[row_2, col] = temp;
+            }
+        }
+        // TODO same for cols, and same for T[][].
+
         public static string common_prefix(this string a, string b)
         {
             string result = "";
@@ -470,6 +515,11 @@ namespace advent_of_code_common.extensions
             }
 
             return result;
+        }
+
+        public static string reverse(this string s)
+        {
+            return new string(s.ToCharArray().Reverse().ToArray());
         }
 
         public static UInt64 count_digits(this UInt64 x)
