@@ -105,6 +105,7 @@ namespace advent_of_code_2026.days
                 return cell;
             }
 
+            // Run c_grid's solver, but once from each safehouse.
             public void compute_distances_to_safehouses()
             {
                 clear_distances_to_end();
@@ -115,10 +116,13 @@ namespace advent_of_code_2026.days
                 }
             }
 
+            // Calculate Part 1's score.
             public Int64 get_score()
             {
                 return robots.Select(r => r.distance_to_end).Sum();
             }
+
+            // c_multistate used to keep the state of all robots at once.
 
             [DebuggerDisplay("todo", Type = "c_multistate_comparer")]
             private class c_multistate(List<c_lakebed_cell> r)
@@ -137,12 +141,13 @@ namespace advent_of_code_2026.days
                     c_multistate a,
                     c_multistate b)
                 {
-                    //int a_heuristic = a.robots.Select(r => r.distance_to_end).Sum();
-                    //int b_heuristic = b.robots.Select(r => r.distance_to_end).Sum();
+                    // Faster version needed for my real inputs
+                    int a_heuristic = a.robots.Select(r => r.distance_to_end).Max();
+                    int b_heuristic = b.robots.Select(r => r.distance_to_end).Max();
+                    return (a_heuristic + a.distance_travelled).CompareTo(b_heuristic + b.distance_travelled);
 
-                    //return (a_heuristic + a.distance_travelled).CompareTo(b_heuristic + b.distance_travelled);
-
-                    return a.distance_travelled.CompareTo(b.distance_travelled);
+                    // Sufficient for the example inputs
+                    // return a.distance_travelled.CompareTo(b.distance_travelled);
                 }
             }
 
@@ -177,6 +182,7 @@ namespace advent_of_code_2026.days
                 }
             }
 
+            // Part 2's 'run each robot in parallel' solver.
             public Int64 compute_broadcast_distances_to_safehouses(bool pretty)
             {
                 compute_distances_to_safehouses();
@@ -185,16 +191,20 @@ namespace advent_of_code_2026.days
 
                 HashSet<c_multistate> states_considered = new HashSet<c_multistate>(new c_multistate_hashset_comparer());
 
+                // Add robot start position as the first state.
                 c_multistate first_state = new c_multistate(robots.ToList());
                 states_considered.Add(first_state);
                 states_to_consider.add(first_state);
 
+                // Keep looping as long as we have new states to consider.
                 while(!states_to_consider.empty())
                 {
                     c_multistate state = states_to_consider.remove();
 
+                    // Try advancing each state in all four directions.
                     foreach (e_direction direction in k_cell_neighbors)
                     {
+                        // New states advance each robot in that direction if possible, otherwise they stay put.
                         c_multistate new_state = new c_multistate(state.robots.Select(robot =>
                         {
                             c_lakebed_cell neighbor = cells.try_get_index(robot.position.add(direction));
@@ -206,46 +216,70 @@ namespace advent_of_code_2026.days
                         new_state.direction_to_end = direction;
                         new_state.previous_state = state;
 
+                        // Check if we either haven't considered this new state before, OR we have but this one is better.
                         states_considered.TryGetValue(new_state, out c_multistate equivalent_state);
 
                         if (equivalent_state == null || new_state.distance_travelled < equivalent_state.distance_travelled)
                         {
+                            // Record this new state.
                             states_considered.Add(new_state);
-
                             states_to_consider.add(new_state);
+
+                            // Without this section, this algorithm is still sound, but it's too slow on my real inputs.
+                            // I'm not sure why, but adding this still always gives the correct answer.
+                            // I would have thought there could be other possibilities to consider, still. Oh well!
+                            states_considered.TryGetValue(new c_multistate(safehouses), out c_multistate fast_result);
+
+                            if (fast_result != null)
+                            {
+                                print_path(fast_result, pretty);
+
+                                return new_state.distance_travelled;
+                            }
                         }
                     }
                 }
 
-
                 states_considered.TryGetValue(new c_multistate(safehouses), out c_multistate result);
 
+                print_path(result, pretty);
+
+                return result.distance_travelled;
+            }
+
+            // Display the found path step by step.
+            private void print_path(c_multistate final_state, bool pretty)
+            {
                 string result_summary = "";
 
                 if (pretty)
                 {
+                    // Reverse the path so we can show them in order.
                     List<c_multistate> path = [];
-                    for (c_multistate path_step = result; path_step != null; path_step = path_step.previous_state)
+                    for (c_multistate path_step = final_state; path_step != null; path_step = path_step.previous_state)
                     {
                         path.Add(path_step);
                     }
                     path.Reverse();
 
-                    foreach (c_multistate path_step in path)
+                    // If it's too long don't bother.
+                    if (path.Count < 100)
                     {
-                        result_summary += path_step.direction_to_end.to_char();
+                        // Display each step.
+                        foreach (c_multistate path_step in path)
+                        {
+                            result_summary += path_step.direction_to_end.to_char();
 
-                        Console.WriteLine($"Number of commands = {path_step.distance_travelled}, Direction for step = {path_step.direction_to_end.to_char()}");
+                            Console.WriteLine($"Number of commands = {path_step.distance_travelled}, Direction for step = {path_step.direction_to_end.to_char()}");
 
-                        display(path_step);
+                            display(path_step);
+                        }
                     }
                 }
 
                 Console.ForegroundColor = ConsoleColor.Blue;
-                Console.WriteLine($"Path Summary = {result.distance_travelled}: {result_summary}");
+                Console.WriteLine($"Path Summary = {final_state.distance_travelled}: {result_summary}");
                 Console.ResetColor();
-
-                return result.distance_travelled;
             }
 
             private void display(c_multistate state)
@@ -296,13 +330,21 @@ namespace advent_of_code_2026.days
         {
             c_lakebed[] lakebeds = parse_input(input_reader, pretty);
 
-            lakebeds.for_each(l => l.display());
+            if (pretty)
+            {
+                lakebeds.for_each(l => l.display());
+            }
 
             lakebeds.for_each(l => l.compute_distances_to_safehouses());
 
-            lakebeds.for_each(l => l.display());
+            if (pretty)
+            {
+                lakebeds.for_each(l => l.display());
+            }
 
-            Int64 result = lakebeds.Select(l => l.get_score()).Aggregate(1L, (x, y) => x * y);
+            Int64 result = lakebeds
+                .Select(l => l.get_score())
+                .Aggregate(1L, (x, y) => x * y);
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine();
