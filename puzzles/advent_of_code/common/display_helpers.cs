@@ -30,6 +30,7 @@ namespace advent_of_code_common.display_helpers
 
         public static char k_box_icon_all_four = '\u253C';
         public static char k_box_icon_none = ' ';
+        public static char k_box_icon_filled = '\u2588';
     }
 
     public static class display_utilities

@@ -39,7 +39,7 @@ namespace advent_of_code_common.grid
             if (blocked)
             {
                 color = ConsoleColor.Red;
-                value = '#';
+                value = special_characters.k_box_icon_filled;
             }
             else if (direction_to_end != e_direction.none)
             {
@@ -100,10 +100,17 @@ namespace advent_of_code_common.grid
 
             while (input_reader.has_more_lines())
             {
+                string input_line = input_reader.read_line();
+
+                if (string.IsNullOrEmpty(input_line))
+                {
+                    break;
+                }
+
                 List<T> cell_row = new List<T>();
                 int col = 0;
 
-                foreach (char input_char in input_reader.read_line())
+                foreach (char input_char in input_line)
                 {
                     cell_row.Add(create_cell(input_char, new c_vector(row, col)));
 
@@ -131,17 +138,29 @@ namespace advent_of_code_common.grid
 
         public void compute_distances_to_end()
         {
+            clear_distances_to_end();
+
+            compute_distances_to_end(start, end);
+        }
+
+        protected void clear_distances_to_end()
+        {
             cells.for_each(cell =>
             {
                 cell.distance_to_end = int.MaxValue;
                 cell.direction_to_end = e_direction.none;
                 cell.on_best_path = false;
             });
+        }
 
+        protected void compute_distances_to_end(
+            T start_cell,
+            T end_cell)
+        {
             c_min_heap<T> min_heap = new c_min_heap<T>(new c_grid_cell_comparer());
 
-            end.distance_to_end = 0;
-            min_heap.add(end);
+            end_cell.distance_to_end = 0;
+            min_heap.add(end_cell);
 
             while (!min_heap.empty())
             {
@@ -166,10 +185,10 @@ namespace advent_of_code_common.grid
                 }
             }
 
-            if (start.direction_to_end != e_direction.none)
+            if (start_cell != null && start_cell.direction_to_end != e_direction.none)
             {
-                T best_path_cell = start;
-                while (best_path_cell != end)
+                T best_path_cell = start_cell;
+                while (best_path_cell != end_cell)
                 {
                     best_path_cell.on_best_path = true;
 
